@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HurryUp - Premium Electronics Store</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    
+    <!-- Splitting CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    
+    <!-- Splide CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        :root {
+            --primary-dark: #1a1a1a;
+            --primary-white: #ffffff;
+            --accent-orange: #ff6b35;
+            --soft-gray: #f8f9fa;
+            --warm-gray: #6c757d;
+            --light-gray: #e9ecef;
+            --success-green: #28a745;
+            --warning-amber: #ffc107;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-dark);
+            color: var(--primary-white);
+            overflow-x: hidden;
+        }
+        
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        /* Hero Background */
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(26, 26, 26, 0.8), rgba(26, 26, 26, 0.6)), 
+                        url('./resources/hero-bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        
+        /* Animated Elements */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease-out;
+        }
+        
+        .fade-in-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Product Cards */
+        .product-card {
+            background: var(--primary-white);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-8px) rotateX(5deg);
+            box-shadow: 0 20px 40px rgba(255, 107, 53, 0.2);
+        }
+        
+        .product-card img {
+            transition: transform 0.3s ease;
+        }
+        
+        .product-card:hover img {
+            transform: scale(1.05);
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            background: var(--accent-orange);
+            color: var(--primary-white);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .btn-primary:hover {
+            background: #e55a2b;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(255, 107, 53, 0.3);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--accent-orange);
+            border: 2px solid var(--accent-orange);
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--accent-orange);
+            color: var(--primary-white);
+        }
+        
+        /* Navigation */
+        .navbar {
+            backdrop-filter: blur(10px);
+            background: rgba(26, 26, 26, 0.9);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-link {
+            color: var(--primary-white);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255, 107, 53, 0.1);
+            color: var(--accent-orange);
+        }
+        
+        /* Search Bar */
+        .search-bar {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: var(--primary-white);
+            transition: all 0.3s ease;
+        }
+        
+        .search-bar:focus {
+            outline: none;
+            border-color: var(--accent-orange);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .search-bar::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        /* Cart Icon */
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .cart-icon:hover {
+            transform: scale(1.1);
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--accent-orange);
+            color: var(--primary-white);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        /* Category Cards */
+        .category-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .category-card:hover {
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(255, 107, 53, 0.05));
+            border-color: var(--accent-orange);
+            transform: translateY(-4px);
+        }
+        
+        /* Stats Section */
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--accent-orange);
+            display: block;
+        }
+        
+        .stat-label {
+            color: var(--warm-gray);
+            font-size: 1rem;
+            margin-top: 8px;
+        }
+        
+        /* Footer */
+        .footer {
+            background: rgba(26, 26, 26, 0.8);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px 0;
+            text-align: center;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+            
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .category-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--accent-orange);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Particle Canvas */
+        #particles-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar fixed top-0 left-0 right-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <!-- Logo -->
+            <div class="flex items-center space-x-4">
+                <img src="./resources/logo.png" alt="HurryUp" class="h-10 w-auto">
+                <span class="font-display text-2xl font-bold text-white">HurryUp</span>
+            </div>
+            
+            <!-- Desktop Navigation -->
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="products.html" class="nav-link">Products</a>
+                <a href="cart.html" class="nav-link">Cart</a>
+            </div>
+            
+            <!-- Search Bar -->
+            <div class="hidden lg:block">
+                <input type="text" placeholder="Search products..." class="search-bar w-64" id="searchInput">
+            </div>
+            
+            <!-- Cart Icon -->
+            <div class="cart-icon" onclick="window.location.href='cart.html'">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                <span class="cart-count" id="cartCount">0</span>
+            </div>
+            
+            <!-- Mobile Menu Button -->
+            <button class="md:hidden text-white" onclick="toggleMobileMenu()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div class="md:hidden mt-4 hidden" id="mobileMenu">
+            <div class="flex flex-col space-y-4">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="products.html" class="nav-link">Products</a>
+                <a href="cart.html" class="nav-link">Cart</a>
+                <input type="text" placeholder="Search products..." class="search-bar w-full" id="mobileSearchInput">
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="hero-bg min-h-screen flex items-center justify-center relative">
+        <canvas id="particles-canvas"></canvas>
+        <div class="hero-content max-w-4xl mx-auto px-6 text-center">
+            <h1 class="font-display text-6xl md:text-8xl font-black mb-6">
+                <span id="typed-text"></span>
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-300 mb-8 max-w-2xl mx-auto leading-relaxed">
+                Discover the latest in premium electronics with cutting-edge technology, 
+                exceptional quality, and unbeatable prices. Your tech journey starts here.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <button class="btn-primary text-lg px-8 py-4" onclick="window.location.href='products.html'">
+                    Shop Now
+                </button>
+                <button class="btn-secondary text-lg px-8 py-4" onclick="scrollToFeatured()">
+                    Explore Products
+                </button>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Featured Products Carousel -->
+    <section class="py-20 px-6" id="featuredProducts">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 fade-in-up">
+                <h2 class="font-display text-4xl md:text-5xl font-bold mb-4">Featured Products</h2>
+                <p class="text-xl text-gray-400 max-w-2xl mx-auto">
+                    Handpicked premium electronics that define excellence in technology and design
+                </p>
+            </div>
+            
+            <div class="splide" id="featuredCarousel">
+                <div class="splide__track">
+                    <ul class="splide__list">
+                        <!-- Product 1 -->
+                        <li class="splide__slide">
+                            <div class="product-card mx-4">
+                                <img src="https://kimi-web-img.moonshot.cn/img/expertphotography.b-cdn.net/4b0f82f84f35c9657822adb31f8bc3f1f93cbb45.png" alt="iPhone 15 Pro Max" class="w-full h-64 object-cover">
+                                <div class="p-6">
+                                    <h3 class="font-bold text-xl mb-2 text-gray-900">iPhone 15 Pro Max</h3>
+                                    <p class="text-gray-600 mb-4">The ultimate iPhone experience with titanium design</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-2xl font-bold text-gray-900">$1,199</span>
+                                        <button class="btn-primary" onclick="addToCart('iphone-15-pro-max', 'iPhone 15 Pro Max', 1199, 'https://kimi-web-img.moonshot.cn/img/expertphotography.b-cdn.net/4b0f82f84f35c9657822adb31f8bc3f1f93cbb45.png')">
+                                            Add to Cart
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        
+                        <!-- Product 2 -->
+                        <li class="splide__slide">
+                            <div class="product-card mx-4">
+                                <img src="https://kimi-web-img.moonshot.cn/img/cdn.thewirecutter.com/554c4eb52dbe4cfabbd28d00a112ed00ed110ece.jpg" alt="MacBook Pro 16" class="w-full h-64 object-cover">
+                                <div class="p-6">
+                                    <h3 class="font-bold text-xl mb-2 text-gray-900">MacBook Pro 16"</h3>
+                                    <p class="text-gray-600 mb-4">Supercharged by M3 Pro chip for ultimate performance</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-2xl font-bold text-gray-900">$2,499</span>
+                                        <button class="btn-primary" onclick="addToCart('macbook-pro-16', 'MacBook Pro 16"', 2499, 'https://kimi-web-img.moonshot.cn/img/cdn.thewirecutter.com/554c4eb52dbe4cfabbd28d00a112ed00ed110ece.jpg')">
+                                            Add to Cart
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        
+                        <!-- Product 3 -->
+                        <li class="splide__slide">
+                            <div class="product-card mx-4">
+                                <img src="https://kimi-web-img.moonshot.cn/img/www.beatsbydre.com/e48f998eeac0083bd6dde4af0bdb0998c080ce27.jpg" alt="AirPods Pro" class="w-full h-64 object-cover">
+                                <div class="p-6">
+                                    <h3 class="font-bold text-xl mb-2 text-gray-900">AirPods Pro</h3>
+                                    <p class="text-gray-600 mb-4">Adaptive Audio with premium sound quality</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-2xl font-bold text-gray-900">$249</span>
+                                        <button class="btn-primary" onclick="addToCart('airpods-pro', 'AirPods Pro', 249, 'https://kimi-web-img.moonshot.cn/img/www.beatsbydre.com/e48f998eeac0083bd6dde4af0bdb0998c080ce27.jpg')">
+                                            Add to Cart
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        
+                        <!-- Product 4 -->
+                        <li class="splide__slide">
+                            <div class="product-card mx-4">
+                                <img src="https://kimi-web-img.moonshot.cn/img/cdn.gamerbraves.com/07726de3d68c7c07017f8bbc1ac1ceffa211d852.jpg" alt="Gaming Laptop" class="w-full h-64 object-cover">
+                                <div class="p-6">
+                                    <h3 class="font-bold text-xl mb-2 text-gray-900">ASUS ROG Strix</h3>
+                                    <p class="text-gray-600 mb-4">High-performance gaming with RGB lighting</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-2xl font-bold text-gray-900">$1,899</span>
+                                        <button class="btn-primary" onclick="addToCart('asus-rog-strix', 'ASUS ROG Strix', 1899, 'https://kimi-web-img.moonshot.cn/img/cdn.gamerbraves.com/07726de3d68c7c07017f8bbc1ac1ceffa211d852.jpg')">
+                                            Add to Cart
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        
+                        <!-- Product 5 -->
+                        <li class="splide__slide">
+                            <div class="product-card mx-4">
+                                <img src="https://kimi-web-img.moonshot.cn/img/design-milk.com/ce2d56e1619791b93ae403532857ba71d61e28a6.jpg" alt="Smart Home Hub" class="w-full h-64 object-cover">
+                                <div class="p-6">
+                                    <h3 class="font-bold text-xl mb-2 text-gray-900">Smart Home Hub</h3>
+                                    <p class="text-gray-600 mb-4">Control your entire smart home ecosystem</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-2xl font-bold text-gray-900">$179</span>
+                                        <button class="btn-primary" onclick="addToCart('smart-home-hub', 'Smart Home Hub', 179, 'https://kimi-web-img.moonshot.cn/img/design-milk.com/ce2d56e1619791b93ae403532857ba71d61e28a6.jpg')">
+                                            Add to Cart
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        
+                        <!-- Product 6 -->
+                        <li class="splide__slide">
+                            <div class="product-card mx-4">
+                                <img src="https://kimi-web-img.moonshot.cn/img/i5.walmartimages.com/3ddad148744e9c957679a43b6155be8333552b3a.jpeg" alt="Power Bank" class="w-full h-64 object-cover">
+                                <div class="p-6">
+                                    <h3 class="font-bold text-xl mb-2 text-gray-900">Premium Power Bank</h3>
+                                    <p class="text-gray-600 mb-4">20,000mAh fast charging portable battery</p>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-2xl font-bold text-gray-900">$89</span>
+                                        <button class="btn-primary" onclick="addToCart('power-bank', 'Premium Power Bank', 89, 'https://kimi-web-img.moonshot.cn/img/i5.walmartimages.com/3ddad148744e9c957679a43b6155be8333552b3a.jpeg')">
+                                            Add to Cart
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Product Categories -->
+    <section class="py-20 px-6 bg-gray-900">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 fade-in-up">
+                <h2 class="font-display text-4xl md:text-5xl font-bold mb-4">Shop by Category</h2>
+                <p class="text-xl text-gray-400 max-w-2xl mx-auto">
+                    Explore our carefully curated categories featuring the best in modern technology
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 category-grid">
+                <!-- Smartphones -->
+                <div class="category-card fade-in-up" onclick="window.location.href='products.html?category=smartphones'">
+                    <div class="text-6xl mb-4">📱</div>
+                    <h3 class="font-bold text-xl mb-2">Smartphones</h3>
+                    <p class="text-gray-400 mb-4">Latest flagship devices</p>
+                    <span class="text-sm text-orange-400 font-semibold">15+ Products</span>
+                </div>
+                
+                <!-- Laptops -->
+                <div class="category-card fade-in-up" onclick="window.location.href='products.html?category=laptops'">
+                    <div class="text-6xl mb-4">💻</div>
+                    <h3 class="font-bold text-xl mb-2">Laptops</h3>
+                    <p class="text-gray-400 mb-4">Powerful computing solutions</p>
+                    <span class="text-sm text-orange-400 font-semibold">12+ Products</span>
+                </div>
+                
+                <!-- Audio -->
+                <div class="category-card fade-in-up" onclick="window.location.href='products.html?category=audio'">
+                    <div class="text-6xl mb-4">🎧</div>
+                    <h3 class="font-bold text-xl mb-2">Audio</h3>
+                    <p class="text-gray-400 mb-4">Premium sound experience</p>
+                    <span class="text-sm text-orange-400 font-semibold">20+ Products</span>
+                </div>
+                
+                <!-- Gaming -->
+                <div class="category-card fade-in-up" onclick="window.location.href='products.html?category=gaming'">
+                    <div class="text-6xl mb-4">🎮</div>
+                    <h3 class="font-bold text-xl mb-2">Gaming</h3>
+                    <p class="text-gray-400 mb-4">Next-gen gaming gear</p>
+                    <span class="text-sm text-orange-400 font-semibold">18+ Products</span>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Why Choose HurryUp -->
+    <section class="py-20 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 fade-in-up">
+                <h2 class="font-display text-4xl md:text-5xl font-bold mb-4">Why Choose HurryUp</h2>
+                <p class="text-xl text-gray-400 max-w-2xl mx-auto">
+                    We're committed to delivering excellence in every aspect of your shopping experience
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                <!-- Fast Shipping -->
+                <div class="text-center fade-in-up">
+                    <div class="text-6xl mb-6">⚡</div>
+                    <h3 class="font-bold text-2xl mb-4">Lightning Fast Shipping</h3>
+                    <p class="text-gray-400 mb-6">
+                        Get your tech delivered within 24 hours with our express shipping service. 
+                        Because we know you can't wait to unbox your new gadget.
+                    </p>
+                    <div class="stat-item">
+                        <span class="stat-number" data-count="24">0</span>
+                        <span class="stat-label">Hour Delivery</span>
+                    </div>
+                </div>
+                
+                <!-- Quality Guarantee -->
+                <div class="text-center fade-in-up">
+                    <div class="text-6xl mb-6">🛡️</div>
+                    <h3 class="font-bold text-2xl mb-4">Premium Quality Guarantee</h3>
+                    <p class="text-gray-400 mb-6">
+                        Every product is carefully tested and comes with our comprehensive warranty. 
+                        Quality isn't just a promise, it's our commitment.
+                    </p>
+                    <div class="stat-item">
+                        <span class="stat-number" data-count="99">0</span>
+                        <span class="stat-label">% Satisfaction</span>
+                    </div>
+                </div>
+                
+                <!-- Expert Support -->
+                <div class="text-center fade-in-up">
+                    <div class="text-6xl mb-6">🎯</div>
+                    <h3 class="font-bold text-2xl mb-4">Expert Tech Support</h3>
+                    <p class="text-gray-400 mb-6">
+                        Our certified tech experts are available 24/7 to help you choose, 
+                        setup, and optimize your electronics.
+                    </p>
+                    <div class="stat-item">
+                        <span class="stat-number" data-count="24">0</span>
+                        <span class="stat-label">7 Support</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Customer Testimonials -->
+    <section class="py-20 px-6 bg-gray-900">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 fade-in-up">
+                <h2 class="font-display text-4xl md:text-5xl font-bold mb-4">What Our Customers Say</h2>
+                <p class="text-xl text-gray-400 max-w-2xl mx-auto">
+                    Join thousands of satisfied customers who trust HurryUp for their tech needs
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Testimonial 1 -->
+                <div class="bg-gray-800 rounded-2xl p-8 fade-in-up">
+                    <div class="flex items-center mb-6">
+                        <img src="./resources/user-avatars/user1.jpg" alt="Sarah Chen" class="w-16 h-16 rounded-full mr-4">
+                        <div>
+                            <h4 class="font-bold text-lg">Sarah Chen</h4>
+                            <p class="text-gray-400">Tech Enthusiast</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-300 mb-4">
+                        "HurryUp delivered my MacBook Pro within 18 hours! The packaging was premium and the product exceeded expectations. 
+                        Their customer service is outstanding."
+                    </p>
+                    <div class="flex text-yellow-400">
+                        ⭐⭐⭐⭐⭐
+                    </div>
+                </div>
+                
+                <!-- Testimonial 2 -->
+                <div class="bg-gray-800 rounded-2xl p-8 fade-in-up">
+                    <div class="flex items-center mb-6">
+                        <img src="./resources/user-avatars/user2.jpg" alt="Marcus Johnson" class="w-16 h-16 rounded-full mr-4">
+                        <div>
+                            <h4 class="font-bold text-lg">Marcus Johnson</h4>
+                            <p class="text-gray-400">Gaming Professional</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-300 mb-4">
+                        "The gaming setup I ordered was perfectly configured and delivered faster than any other retailer. 
+                        HurryUp is now my go-to for all tech purchases."
+                    </p>
+                    <div class="flex text-yellow-400">
+                        ⭐⭐⭐⭐⭐
+                    </div>
+                </div>
+                
+                <!-- Testimonial 3 -->
+                <div class="bg-gray-800 rounded-2xl p-8 fade-in-up">
+                    <div class="flex items-center mb-6">
+                        <img src="./resources/user-avatars/user3.jpg" alt="Emily Rodriguez" class="w-16 h-16 rounded-full mr-4">
+                        <div>
+                            <h4 class="font-bold text-lg">Emily Rodriguez</h4>
+                            <p class="text-gray-400">Content Creator</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-300 mb-4">
+                        "The quality of products and speed of delivery is unmatched. My studio equipment arrived in perfect condition 
+                        and the prices were better than anywhere else."
+                    </p>
+                    <div class="flex text-yellow-400">
+                        ⭐⭐⭐⭐⭐
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex items-center justify-center space-x-4 mb-6">
+                <img src="./resources/logo.png" alt="HurryUp" class="h-8 w-auto">
+                <span class="font-display text-xl font-bold">HurryUp</span>
+            </div>
+            <p class="text-gray-400 mb-4">
+                Premium electronics delivered with speed and excellence
+            </p>
+            <p class="text-gray-500 text-sm">
+                © 2025 HurryUp Electronics. All rights reserved.
+            </p>
+        </div>
+    </footer>
+    
+    <script src="main.js"></script>
+</body>
+</html>

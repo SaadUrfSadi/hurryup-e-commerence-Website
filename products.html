@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - HurryUp Electronics</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    
+    <!-- Splitting CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        :root {
+            --primary-dark: #1a1a1a;
+            --primary-white: #ffffff;
+            --accent-orange: #ff6b35;
+            --soft-gray: #f8f9fa;
+            --warm-gray: #6c757d;
+            --light-gray: #e9ecef;
+            --success-green: #28a745;
+            --warning-amber: #ffc107;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-dark);
+            color: var(--primary-white);
+            overflow-x: hidden;
+        }
+        
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        /* Navigation */
+        .navbar {
+            backdrop-filter: blur(10px);
+            background: rgba(26, 26, 26, 0.9);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-link {
+            color: var(--primary-white);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255, 107, 53, 0.1);
+            color: var(--accent-orange);
+        }
+        
+        .nav-link.active {
+            background: var(--accent-orange);
+            color: var(--primary-white);
+        }
+        
+        /* Search Bar */
+        .search-bar {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: var(--primary-white);
+            transition: all 0.3s ease;
+        }
+        
+        .search-bar:focus {
+            outline: none;
+            border-color: var(--accent-orange);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .search-bar::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        /* Cart Icon */
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .cart-icon:hover {
+            transform: scale(1.1);
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--accent-orange);
+            color: var(--primary-white);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        /* Filter Sidebar */
+        .filter-sidebar {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+        
+        .filter-group {
+            margin-bottom: 24px;
+        }
+        
+        .filter-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--primary-white);
+        }
+        
+        .filter-checkbox {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-checkbox:hover {
+            color: var(--accent-orange);
+        }
+        
+        .filter-checkbox input {
+            margin-right: 8px;
+            accent-color: var(--accent-orange);
+        }
+        
+        /* Price Range Slider */
+        .price-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .price-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-orange);
+            cursor: pointer;
+        }
+        
+        .price-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-orange);
+            cursor: pointer;
+            border: none;
+        }
+        
+        /* Product Grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        
+        .product-card {
+            background: var(--primary-white);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            color: var(--primary-dark);
+        }
+        
+        .product-card:hover {
+            transform: translateY(-8px) rotateX(5deg);
+            box-shadow: 0 20px 40px rgba(255, 107, 53, 0.2);
+        }
+        
+        .product-card img {
+            transition: transform 0.3s ease;
+        }
+        
+        .product-card:hover img {
+            transform: scale(1.05);
+        }
+        
+        /* Rating Stars */
+        .rating {
+            display: flex;
+            gap: 2px;
+            margin: 8px 0;
+        }
+        
+        .star {
+            color: #ffc107;
+            font-size: 16px;
+        }
+        
+        .star.empty {
+            color: #e9ecef;
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            background: var(--accent-orange);
+            color: var(--primary-white);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .btn-primary:hover {
+            background: #e55a2b;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(255, 107, 53, 0.3);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--accent-orange);
+            border: 2px solid var(--accent-orange);
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--accent-orange);
+            color: var(--primary-white);
+        }
+        
+        /* Sort Controls */
+        .sort-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+        }
+        
+        .sort-select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: var(--primary-white);
+            cursor: pointer;
+        }
+        
+        .sort-select:focus {
+            outline: none;
+            border-color: var(--accent-orange);
+        }
+        
+        /* Filter Chips */
+        .filter-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .filter-chip {
+            background: var(--accent-orange);
+            color: var(--primary-white);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .filter-chip button {
+            background: none;
+            border: none;
+            color: var(--primary-white);
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--accent-orange);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Fade Animation */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .filter-sidebar {
+                position: static;
+                margin-bottom: 24px;
+            }
+            
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+            }
+            
+            .sort-controls {
+                flex-direction: column;
+                gap: 12px;
+                align-items: stretch;
+            }
+        }
+        
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            background: var(--primary-white);
+            border-radius: 16px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+            color: var(--primary-dark);
+        }
+        
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--warm-gray);
+        }
+        
+        .modal-body {
+            padding: 24px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar fixed top-0 left-0 right-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <!-- Logo -->
+            <div class="flex items-center space-x-4">
+                <img src="./resources/logo.png" alt="HurryUp" class="h-10 w-auto">
+                <span class="font-display text-2xl font-bold text-white">HurryUp</span>
+            </div>
+            
+            <!-- Desktop Navigation -->
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="products.html" class="nav-link active">Products</a>
+                <a href="cart.html" class="nav-link">Cart</a>
+            </div>
+            
+            <!-- Search Bar -->
+            <div class="hidden lg:block">
+                <input type="text" placeholder="Search products..." class="search-bar w-64" id="searchInput">
+            </div>
+            
+            <!-- Cart Icon -->
+            <div class="cart-icon" onclick="window.location.href='cart.html'">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                <span class="cart-count" id="cartCount">0</span>
+            </div>
+            
+            <!-- Mobile Menu Button -->
+            <button class="md:hidden text-white" onclick="toggleMobileMenu()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div class="md:hidden mt-4 hidden" id="mobileMenu">
+            <div class="flex flex-col space-y-4">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="products.html" class="nav-link active">Products</a>
+                <a href="cart.html" class="nav-link">Cart</a>
+                <input type="text" placeholder="Search products..." class="search-bar w-full" id="mobileSearchInput">
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Page Header -->
+    <section class="pt-32 pb-12 px-6">
+        <div class="max-w-7xl mx-auto">
+            <!-- Breadcrumb -->
+            <nav class="text-sm text-gray-400 mb-6">
+                <a href="index.html" class="hover:text-orange-400">Home</a>
+                <span class="mx-2">/</span>
+                <span class="text-white">Products</span>
+            </nav>
+            
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="font-display text-4xl md:text-5xl font-bold mb-4">All Products</h1>
+                    <p class="text-xl text-gray-400">
+                        Discover our complete collection of premium electronics
+                    </p>
+                </div>
+                
+                <!-- Results Count -->
+                <div class="text-right">
+                    <span class="text-2xl font-bold text-orange-400" id="resultsCount">20</span>
+                    <span class="text-gray-400 ml-2">products found</span>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Main Content -->
+    <section class="pb-20 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                <!-- Filter Sidebar -->
+                <div class="lg:col-span-1">
+                    <div class="filter-sidebar">
+                        <h3 class="font-bold text-xl mb-6">Filters</h3>
+                        
+                        <!-- Active Filters -->
+                        <div class="filter-chips" id="activeFilters"></div>
+                        
+                        <!-- Categories -->
+                        <div class="filter-group">
+                            <h4 class="filter-title">Categories</h4>
+                            <div class="filter-checkbox">
+                                <input type="checkbox" id="smartphones" value="smartphones" onchange="applyFilters()">
+                                <label for="smartphones">Smartphones (5)</label>
+                            </div>
+                            <div class="filter-checkbox">
+                                <input type="checkbox" id="laptops" value="laptops" onchange="applyFilters()">
+                                <label for="laptops">Laptops (5)</label>
+                            </div>
+                            <div class="filter-checkbox">
+                                <input type="checkbox" id="audio" value="audio" onchange="applyFilters()">
+                                <label for="audio">Audio (5)</label>
+                            </div>
+                            <div class="filter-checkbox">
+                                <input type="checkbox" id="gaming" value="gaming" onchange="applyFilters()">
+                                <label for="gaming">Gaming (5)</label>
+                            </div>
+                        </div>
+                        
+                        <!-- Price Range -->
+                        <div class="filter-group">
+                            <h4 class="filter-title">Price Range</h4>
+                            <div class="mb-4">
+                                <input type="range" min="0" max="3000" value="3000" class="price-slider" id="priceRange" oninput="updatePriceRange()">
+                                <div class="flex justify-between text-sm text-gray-400 mt-2">
+                                    <span>$0</span>
+                                    <span id="maxPrice">$3000</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Brands -->
+                        <div class="filter-group">
+                            <h4 class="filter-title">Brands</h4>
+                            <div class="filter-checkbox">
+                                <input type="checkbox" id="apple" value="apple" onchange="applyFilters()">
+                                <label for="apple">Apple (4)</label>
+                            </div>
+                            <div class="filter-checkbox">
+                                <input type="checkbox" id="samsung" value="samsung" onchange="applyFilters()">
+                                <label for="samsung">Samsung (3)</label>
+                            </div>
+                            <div class="filter-checkbox">
+                                <input type="checkbox" id="sony" value="sony" onchange="applyFilters()">
+                                <label for="sony">Sony (3)</label>
+                            </div>
+                            <div class="filter-checkbox">
+                                <input type="checkbox" id="asus" value="asus" onchange="applyFilters()">
+                                <label for="asus">ASUS (2)</label>
+                            </div>
+                        </div>
+                        
+                        <!-- Rating -->
+                        <div class="filter-group">
+                            <h4 class="filter-title">Minimum Rating</h4>
+                            <div class="filter-checkbox">
+                                <input type="checkbox" id="rating-4" value="4" onchange="applyFilters()">
+                                <label for="rating-4">4+ Stars (15)</label>
+                            </div>
+                            <div class="filter-checkbox">
+                                <input type="checkbox" id="rating-3" value="3" onchange="applyFilters()">
+                                <label for="rating-3">3+ Stars (20)</label>
+                            </div>
+                        </div>
+                        
+                        <!-- Clear Filters -->
+                        <button class="btn-secondary w-full" onclick="clearAllFilters()">
+                            Clear All Filters
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Products Grid -->
+                <div class="lg:col-span-3">
+                    <!-- Sort Controls -->
+                    <div class="sort-controls">
+                        <div class="flex items-center space-x-4">
+                            <label for="sortSelect" class="text-gray-400">Sort by:</label>
+                            <select id="sortSelect" class="sort-select" onchange="sortProducts()">
+                                <option value="featured">Featured</option>
+                                <option value="price-low">Price: Low to High</option>
+                                <option value="price-high">Price: High to Low</option>
+                                <option value="rating">Highest Rated</option>
+                                <option value="newest">Newest</option>
+                            </select>
+                        </div>
+                        
+                        <div class="flex items-center space-x-4">
+                            <button class="text-gray-400 hover:text-white" onclick="toggleView()">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="3" width="7" height="7"></rect>
+                                    <rect x="14" y="3" width="7" height="7"></rect>
+                                    <rect x="14" y="14" width="7" height="7"></rect>
+                                    <rect x="3" y="14" width="7" height="7"></rect>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Products Grid -->
+                    <div class="product-grid" id="productsGrid">
+                        <!-- Products will be dynamically loaded here -->
+                    </div>
+                    
+                    <!-- Load More Button -->
+                    <div class="text-center mt-12">
+                        <button class="btn-primary px-8 py-3" onclick="loadMoreProducts()">
+                            Load More Products
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Product Quick View Modal -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="font-display text-2xl font-bold" id="modalTitle">Product Details</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Modal content will be dynamically loaded here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-900 border-t border-gray-800 py-12">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex items-center justify-center space-x-4 mb-6">
+                <img src="./resources/logo.png" alt="HurryUp" class="h-8 w-auto">
+                <span class="font-display text-xl font-bold">HurryUp</span>
+            </div>
+            <p class="text-gray-400 mb-4 text-center">
+                Premium electronics delivered with speed and excellence
+            </p>
+            <p class="text-gray-500 text-sm text-center">
+                © 2025 HurryUp Electronics. All rights reserved.
+            </p>
+        </div>
+    </footer>
+    
+    <script src="main.js"></script>
+</body>
+</html>
